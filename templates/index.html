@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Detector</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #0f172a; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { background: #1e293b; padding: 40px; border-radius: 16px; width: 90%; max-width: 600px; }
+        h1 { text-align: center; margin-bottom: 8px; color: #38bdf8; }
+        p { text-align: center; color: #94a3b8; margin-bottom: 24px; }
+        input { width: 100%; padding: 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 12px; }
+        button { width: 100%; padding: 14px; background: #38bdf8; color: #0f172a; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #0ea5e9; }
+        .result { margin-top: 24px; padding: 20px; border-radius: 12px; display: none; }
+        .phishing { background: #450a0a; border: 1px solid #ef4444; }
+        .legitimate { background: #052e16; border: 1px solid #22c55e; }
+        .verdict { font-size: 24px; font-weight: bold; margin-bottom: 8px; }
+        .phishing .verdict { color: #ef4444; }
+        .legitimate .verdict { color: #22c55e; }
+        .meta { color: #94a3b8; font-size: 14px; margin-bottom: 4px; }
+        .flags { margin-top: 12px; font-size: 13px; color: #64748b; }
+        .loading { text-align: center; color: #38bdf8; margin-top: 16px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Phishing Detector</h1>
+        <p>Powered by Gemini AI</p>
+        <input type="text" id="urlInput" placeholder="Enter URL to analyze..." />
+        <button onclick="analyzeURL()">Analyze URL</button>
+        <div class="loading" id="loading">⏳ Analyzing...</div>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        async function analyzeURL() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) return alert('Please enter a URL');
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            });
+
+            const data = await response.json();
+            document.getElementById('loading').style.display = 'none';
+
+            const resultDiv = document.getElementById('result');
+            const isPhishing = data.verdict === 'PHISHING';
+            resultDiv.className = `result ${isPhishing ? 'phishing' : 'legitimate'}`;
+            resultDiv.innerHTML = `
+                <div class="verdict">${isPhishing ? '🚨 PHISHING' : '✅ LEGITIMATE'}</div>
+                <div class="meta">Confidence: ${data.confidence}%</div>
+                <div class="meta">Risk Score: ${data.risk_score}/10</div>
+                <div class="meta">Reason: ${data.reason}</div>
+                <div class="flags">Flags: ${JSON.stringify(data.flags, null, 2)}</div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
